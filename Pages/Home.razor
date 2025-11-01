@@ -1,0 +1,41 @@
+﻿@page "/"
+@using BlazorPokeApi.Models
+@using BlazorPokeApi.Services
+@inject PokemonService PokemonService
+
+<h3>Buscar Pokémon</h3>
+
+<input type="text" @bind="pokemonName" placeholder="Digite o nome do Pokémon" />
+<button @onclick="BuscarPokemon">Buscar</button>
+
+@if (erro != null)
+{
+    <p style="color:red">@erro</p>
+}
+else if (pokemon != null)
+{
+    <div class="card">
+        <img src="@pokemon.Sprites.Front_Default" alt="@pokemon.Name" width="200" />
+        <h4>@pokemon.Name</h4>
+        <p><strong>ID:</strong> @pokemon.Id</p>
+        <p><strong>Altura:</strong> @pokemon.Height</p>
+        <p><strong>Peso:</strong> @pokemon.Weight</p>
+    </div>
+}
+
+@code {
+    private string pokemonName = string.Empty;
+    private Pokemon? pokemon;
+    private string? erro;
+
+    private async Task BuscarPokemon()
+    {
+        erro = null;
+        pokemon = await PokemonService.GetPokemonByNameAsync(pokemonName);
+
+        if (pokemon == null)
+        {
+            erro = "Pokémon não encontrado.";
+        }
+    }
+}
